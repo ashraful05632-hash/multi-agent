@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>মাল্টি-এজেন্ট স্ক্যাল্পিং সিগন্যাল</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef1f0;--card:#fff;--ink:#14201c;--mut:#5d6b66;--line:#d6dedb;--acc:#1f4fd8;--up:#14804a;--dn:#c23a2b;--warn:#9a6a00;--on:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1614;--card:#18221f;--ink:#e8efec;--mut:#92a29c;--line:#2b3a36;--acc:#7da2ff;--up:#4cc58a;--dn:#ff7b6b;--warn:#e0b04a;--on:#0f1614}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.6 "Hind Siliguri",system-ui,sans-serif;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+main{max-width:520px;margin:0 auto;padding:16px 14px 40px}
+h1{font-size:21px;margin:4px 0 2px}.sub{color:var(--mut);margin:0 0 12px;font-size:13.5px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:2px}
+input{width:100%;font:400 15px "Hind Siliguri",sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+input:focus-visible,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;background:var(--line);padding:4px;border-radius:10px;margin-bottom:12px}
+.seg button{border:0;background:transparent;color:var(--ink);font:500 14px "Hind Siliguri",sans-serif;padding:8px 2px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--card);box-shadow:0 1px 2px rgba(0,0,0,.2);font-weight:700}
+.go{width:100%;margin-top:12px;border:0;background:var(--acc);color:var(--on);font:700 19px "Hind Siliguri",sans-serif;padding:15px;border-radius:12px;cursor:pointer}.go:disabled{opacity:.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.big{font-size:52px;font-weight:700;line-height:1.05}.pair{font-size:22px;font-weight:700}
+.up{color:var(--up)}.dn{color:var(--dn)}.mut{color:var(--mut)}.warn{color:var(--warn)}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.kv div div:first-child{font-size:12.5px;color:var(--mut)}.kv div div:last-child{font-size:18px;font-weight:700}
+.note{font-size:12.5px;color:var(--mut);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13.5px;margin-top:8px}
+th,td{text-align:center;padding:6px 3px;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}th{font-weight:500;color:var(--mut);font-size:12px}
+ol{margin:8px 0 0;padding-left:20px;font-size:13.5px}
+details summary{cursor:pointer;color:var(--acc);font-weight:500}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>মাল্টি-এজেন্ট স্ক্যাল্পিং সিগন্যাল</h1>
+<p class="sub">৬টি আলাদা এজেন্ট ১ঘণ্টা, ১৫মি, ৫মি, ১মি চার্ট মিলিয়ে সেরা পেয়ারটি বেছে এন্ট্রি, SL, TP ও লট সাইজ দেয়।</p>
+<div class="seg" id="seg"></div>
+<div class="card">
+<label for="key">Twelve Data API key (শুধু এই ফোনে থাকে)</label>
+<input id="key" type="password" autocomplete="off">
+<details style="margin-top:10px"><summary>সেটিং</summary>
+<div class="grid" style="margin-top:8px">
+<div><label for="cap">ক্যাপিটাল ($)</label><input id="cap" type="number" value="100"></div>
+<div><label for="risk">প্রতি ট্রেডে ঝুঁকি ($)</label><input id="risk" type="number" value="4" step="0.5"></div>
+<div><label for="rr">Risk:Reward (1 : ?)</label><input id="rr" type="number" value="2" step="0.5" min="1"></div>
+<div><label for="lev">লিভারেজ (1 : ?)</label><input id="lev" type="number" value="100"></div>
+<div><label for="lim">Twelve Data মিনিটে ক্রেডিট (ফ্রি = ৮)</label><input id="lim" type="number" value="8" min="3"></div>
+</div></details>
+<button class="go" id="go">AI সিগন্যাল নিন</button>
+<div class="note" id="st"></div>
+</div>
+
+<div class="card" id="res" hidden>
+<div class="pair" id="rp"></div><div class="big" id="rd"></div>
+<div class="kv" id="kv"></div>
+<ol id="ag"></ol>
+<div class="note" id="rn"></div>
+</div>
+<div class="card" id="chain" hidden>
+<b>এজেন্টদের সিদ্ধান্ত (সেরা ৩ পেয়ার)</b>
+<table><thead><tr><th>পেয়ার</th><th>১ঘ</th><th>১৫মি</th><th>৫মি</th><th>১মি</th><th>ফল</th></tr></thead><tbody id="cb"></tbody></table>
+</div>
+<div class="note">এটি নিয়মভিত্তিক ইন্ডিকেটর বিশ্লেষণ, লাভের নিশ্চয়তা নয়। Exness-এর স্প্রেড, কমিশন ও স্লিপেজ এখানে ধরা হয়নি। প্রথমে ডেমো অ্যাকাউন্টে পরীক্ষা করুন।</div>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const MK={forex:{n:'ফরেক্স',s:['EUR/USD','GBP/USD','USD/JPY','AUD/USD','NZD/USD','USD/CAD','USD/CHF','EUR/GBP','EUR/JPY','GBP/JPY']},
+crypto:{n:'ক্রিপ্টো',s:['BTC/USD','ETH/USD','BNB/USD','SOL/USD','XRP/USD','ADA/USD','DOGE/USD','AVAX/USD','LINK/USD','LTC/USD']},
+stocks:{n:'স্টক',s:['AAPL','MSFT','NVDA','TSLA','AMZN','GOOGL','META','AMD','NFLX','JPM']},
+indices:{n:'ইনডেক্স',s:['SPX','NDX','DJI','IXIC','RUT','DAX','FTSE','N225','HSI','CAC']}};
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let mk=ls.get('ma_mk')||'forex';
+function seg(){$('seg').innerHTML=Object.keys(MK).map(k=>`<button aria-pressed="${k===mk}" data-k="${k}">${MK[k].n}</button>`).join('')}
+$('seg').onclick=e=>{if(e.target.dataset.k){mk=e.target.dataset.k;ls.set('ma_mk',mk);seg()}};seg();
+['key','cap','risk','rr','lev','lim'].forEach(i=>{const v=ls.get('ma_'+i);if(v)$(i).value=v});
+const st=t=>$('st').innerHTML=t,sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const num=i=>parseFloat($(i).value);
+
+function ema(a,p){const k=2/(p+1),o=[];let e=a[0];for(let i=0;i<a.length;i++){e=i?a[i]*k+e*(1-k):a[0];o.push(e)}return o}
+function rsi(a,p){let g=0,l=0;for(let i=1;i<=p;i++){const d=a[i]-a[i-1];g+=Math.max(d,0);l+=Math.max(-d,0)}g/=p;l/=p;
+  for(let i=p+1;i<a.length;i++){const d=a[i]-a[i-1];g=(g*(p-1)+Math.max(d,0))/p;l=(l*(p-1)+Math.max(-d,0))/p}return l===0?100:100-100/(1+g/l)}
+function atr(k,p=14){let s=0;for(let i=k.length-p;i<k.length;i++){const x=k[i],pc=k[i-1].c;s+=Math.max(x.h-x.l,Math.abs(x.h-pc),Math.abs(x.l-pc))}return s/p}
+const fx=p=>p>=1000?p.toFixed(2):p>=10?p.toFixed(3):p>=1?p.toFixed(5):p.toFixed(6);
+
+/* Data Agent: রেট-লিমিট মেনে ডেটা আনে */
+const used=[];
+async function pace(k,lim){for(;;){const now=Date.now();while(used.length&&now-used[0]>61000)used.shift();
+  if(used.length+k<=lim){for(let i=0;i<k;i++)used.push(now);return}
+  const w=Math.ceil((61000-(now-used[0]))/1000);st(`Data Agent: রেট লিমিটের জন্য ~${w} সেকেন্ড অপেক্ষা...`);await sleep(Math.min(w,4)*1000)}}
+async function getC(syms,iv,n,key,lim,label){const out={};
+  for(let i=0;i<syms.length;i+=lim){const ch=syms.slice(i,i+lim);await pace(ch.length,lim);st(`Data Agent: ${label} চার্ট আনছে...`);
+    const u=`https://api.twelvedata.com/time_series?symbol=${encodeURIComponent(ch.join(','))}&interval=${iv}&outputsize=${n}&order=ASC&timezone=UTC&apikey=${encodeURIComponent(key)}`;
+    const j=await(await fetch(u)).json();
+    if(j.status==='error'&&!j.values&&!j[ch[0]])throw new Error(j.message||'API error');
+    for(const s of ch){const d=ch.length===1?j:j[s];if(d&&d.values){const k=d.values.map(v=>({t:Date.parse(v.datetime.replace(' ','T')+'Z'),o:+v.open,h:+v.high,l:+v.low,c:+v.close})).filter(x=>!isNaN(x.c));k.pop();if(k.length>60)out[s]=k}}}
+  return out}
+
+/* Trend Agent (১ঘ ও ১৫মি) */
+function trend(k){const c=k.map(x=>x.c),a=ema(c,20),b=ema(c,50),i=c.length-1;
+  return{d:a[i]>b[i]&&c[i]>b[i]?1:a[i]<b[i]&&c[i]<b[i]?-1:0,st:Math.abs(a[i]-b[i])/atr(k)}}
+/* Momentum Agent (৫মি) */
+function momentum(k){const c=k.map(x=>x.c),a=ema(c,9),b=ema(c,21),m=ema(c,12).map((v,i)=>v-ema(c,26)[i]),h=m[m.length-1]-ema(m,9)[m.length-1],i=c.length-1;
+  const s=(a[i]>b[i]?1:-1)+(h>0?1:-1);return{d:s===2?1:s===-2?-1:0}}
+/* Entry Agent (১মি) */
+function entry(k,dir){const c=k.map(x=>x.c),a=ema(c,9),b=ema(c,21),i=c.length-1,x=k[i],r=rsi(c,14);
+  const vol=atr(k)/atr(k.slice(0,-30));
+  const ok=dir>0?(a[i]>b[i]&&x.c>x.o&&x.c>a[i]&&r>35&&r<70):(a[i]<b[i]&&x.c<x.o&&x.c<a[i]&&r<65&&r>30);
+  return{ok:ok&&vol>=0.7,rsi:r,vol}}
+
+async function scan(){
+  const key=$('key').value.trim();if(!key){st('<span class="warn">আগে API key বসান।</span>');return}
+  ['key','cap','risk','rr','lev','lim'].forEach(i=>ls.set('ma_'+i,$(i).value));
+  const lim=Math.max(3,num('lim')||8),risk=num('risk'),rr=num('rr'),lev=num('lev')||100,syms=MK[mk].s;
+  $('go').disabled=true;$('res').hidden=$('chain').hidden=true;
+  try{
+    const h1=await getC(syms,'1h',120,key,lim,'১ঘণ্টা');
+    const names=Object.keys(h1);if(!names.length){st('<span class="warn">কোনো সিম্বলের ডেটা আসেনি। আপনার Twelve Data প্ল্যানে এই মার্কেট নাও থাকতে পারে।</span>');return}
+    st('Trend Agent: ১ঘণ্টার ট্রেন্ড মাপছে...');
+    const T=names.map(s=>({s,h1:trend(h1[s])})).filter(r=>r.h1.d).sort((a,b)=>b.h1.st-a.h1.st).slice(0,3);
+    if(!T.length){st('<span class="warn">কোনো পেয়ারে পরিষ্কার ১ঘণ্টার ট্রেন্ড নেই। কিছুক্ষণ পর আবার চেষ্টা করুন।</span>');return}
+    const cs=T.map(r=>r.s),m15=await getC(cs,'15min',100,key,lim,'১৫ মিনিট'),m5=await getC(cs,'5min',100,key,lim,'৫ মিনিট'),m1=await getC(cs,'1min',150,key,lim,'১ মিনিট');
+    const rate=s=>{const q=s.split('/')[1];if(mk!=='forex'||q==='USD')return 1;
+      const g=n=>h1[n]?h1[n][h1[n].length-1].c:null;
+      return q==='JPY'?1/g('USD/JPY'):q==='CAD'?1/g('USD/CAD'):q==='CHF'?1/g('USD/CHF'):q==='GBP'?g('GBP/USD'):1};
+    const A=T.map(r=>{const s=r.s,d=r.h1.d;r.m15=m15[s]?trend(m15[s]):{d:0,st:0};r.m5=m5[s]?momentum(m5[s]):{d:0};
+      r.e=m1[s]?entry(m1[s],d):{ok:false,vol:0};r.fresh=m1[s]&&(mk==='crypto'||Date.now()-m1[s][m1[s].length-1].t<15*60000);
+      r.ready=r.m15.d===d&&r.m5.d===d&&r.e.ok&&r.fresh;
+      r.score=Math.round(Math.min(r.h1.st,2)/2*30+Math.min(r.m15.st,2)/2*30+Math.min(r.e.vol,1.5)/1.5*20+(r.ready?20:0));return r});
+    const ar=d=>d>0?'<span class="up">▲</span>':d<0?'<span class="dn">▼</span>':'–';
+    $('cb').innerHTML=A.map(r=>`<tr><td>${r.s}</td><td>${ar(r.h1.d)}</td><td>${ar(r.m15.d)}</td><td>${ar(r.m5.d)}</td><td>${r.e.ok?ar(r.h1.d):'–'}</td><td class="${r.ready?'up':'mut'}">${r.ready?'প্রস্তুত '+r.score:'অপেক্ষা'}</td></tr>`).join('');
+    $('chain').hidden=false;
+    const ready=A.filter(r=>r.ready).sort((a,b)=>b.score-a.score);
+    if(!ready.length){const stale=A.some(r=>!r.fresh);st(stale?'<span class="warn">মার্কেট বন্ধ বা ডেটা পুরোনো (১মি ক্যান্ডেল ১৫ মিনিটের বেশি আগের)। মার্কেট খুললে আবার চেষ্টা করুন।</span>':'<span class="warn">এখন কোনো পেয়ারে সব এজেন্ট একমত নয়, তাই কোনো সিগন্যাল নেই। জোর করে ট্রেড করবেন না। ২-৩ মিনিট পর আবার চেষ্টা করুন।</span>');return}
+    /* Risk Agent */
+    const b=ready[0],k1=m1[b.s],last=k1[k1.length-1],d=b.h1.d,sl=1.5*atr(k1),q=rate(b.s),E=last.c;
+    let size,sizeTxt,actual,notional,warn='';
+    if(mk==='forex'){const cs=100000;let lots=Math.floor(risk/(sl*cs*q)/0.01)*0.01;
+      if(lots<0.01){lots=0.01;warn='০.০১ লটেও ঝুঁকি আপনার সীমার চেয়ে বেশি হচ্ছে, এই সেটআপ এড়ানো ভালো।'}
+      lots=+lots.toFixed(2);size=lots;sizeTxt=lots.toFixed(2)+' লট';actual=lots*cs*sl*q;notional=lots*cs*E*(b.s.startsWith('USD/')?1:q)}
+    else{let u=risk/sl;u=mk==='stocks'?Math.floor(u):Math.floor(u*1000)/1000;if(u<=0){u=mk==='stocks'?1:0.001;warn='ন্যূনতম সাইজেও ঝুঁকি বেশি হচ্ছে।'}
+      size=u;sizeTxt=u+(mk==='stocks'?' শেয়ার':' ইউনিট');actual=u*sl;notional=u*E}
+    const f=p=>fx(p),slp=E-d*sl,tpp=E+d*sl*rr,mg=notional/lev,t0=new Date(),fm=t=>t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit',hour12:true});
+    $('rp').textContent=b.s;$('rd').textContent=d>0?'BUY':'SELL';$('rd').className='big '+(d>0?'up':'dn');
+    const kv=[['এন্ট্রি (মার্কেট)',f(E)],['স্কোর',b.score+'/100'],['Stop Loss',f(slp)],['Take Profit',f(tpp)],['Risk : Reward','1 : '+rr],['পজিশন সাইজ',sizeTxt],['ঝুঁকি / সম্ভাব্য লাভ','$'+actual.toFixed(2)+' / $'+(actual*rr).toFixed(2)],['আনুমানিক মার্জিন','$'+mg.toFixed(2)]];
+    $('kv').innerHTML=kv.map(x=>`<div><div>${x[0]}</div><div>${x[1]}</div></div>`).join('');
+    $('ag').innerHTML=[`Trend Agent: ১ঘণ্টা ও ১৫মি দুটোতেই ${d>0?'ঊর্ধ্বমুখী':'নিম্নমুখী'} ট্রেন্ড`,`Momentum Agent: ৫মি EMA ও MACD একই দিকে`,`Entry Agent: ১মি ক্যান্ডেল ও EMA নিশ্চিত করেছে, RSI ${b.e.rsi.toFixed(0)}`,`Risk Agent: SL = ১মি ATR-এর ১.৫ গুণ, TP = SL-এর ${rr} গুণ`,`Selector Agent: ৩টির মধ্যে সর্বোচ্চ স্কোর`].map(x=>`<li>${x}</li>`).join('');
+    const mgW=mg>num('cap')?' <span class="warn">মার্জিন ক্যাপিটালের চেয়ে বেশি, এই ট্রেড নেওয়া যাবে না।</span>':'';
+    $('rn').innerHTML=(warn?`<span class="warn">${warn}</span> `:'')+mgW+` সিগন্যাল ${fm(t0)} (আপনার ফোনের সময়)। ৩ মিনিটের মধ্যে ঢুকতে না পারলে বাতিল ধরুন। ১৫-২০ মিনিটে SL বা TP না ছুঁলে হাতে বন্ধ করুন। দাম বদলালে SL/TP একই দূরত্বে সরান। কন্ট্র্যাক্ট সাইজ ও স্প্রেড Exness-এ মিলিয়ে নিন।`;
+    $('res').hidden=false;st('');
+  }catch(e){st(`<span class="warn">সমস্যা: ${String(e.message).replace(/</g,'&lt;')}</span>`)}
+  finally{$('go').disabled=false}
+}
+$('go').onclick=scan;
+</script>
+</body>
+</html>
